@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phyllon</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    // Apply the theme before first paint to avoid a flash.
+    (function () {
+      var t = localStorage.getItem('phyllon-theme') || 'system';
+      var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" aria-label="Notes">
+      <header class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 4h10a4 4 0 0 1 4 4v12l-3-2-3 2-3-2-3 2-2-1.3V4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">Phyllon</span>
+        <span class="vault-name" id="vaultName" title=""></span>
+      </header>
+
+      <button class="search-btn" id="searchBtn">
+        <span class="spark">⌕</span><span>Search notes…</span><kbd>⌘K</kbd>
+      </button>
+      <div class="tree-actions">
+        <button class="new-btn" id="newNoteBtn" title="New note (⌘N)"><span>＋</span> New note</button>
+        <button class="new-btn" id="newFolderBtn" title="New folder (⇧⌘N)">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 11v4M10 13h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          New folder
+        </button>
+      </div>
+
+      <div class="filter-chip" id="filterChip" hidden></div>
+      <nav class="note-list" id="noteList" aria-label="Notes and folders" role="tree" tabindex="0"></nav>
+
+      <div class="tip" id="tip" hidden>
+        <button class="tip-x" id="tipClose" aria-label="Dismiss tip" title="Dismiss">×</button>
+        <b>Getting around</b>
+        <ul>
+          <li>Right-click a note or folder for more.</li>
+          <li>Drag notes onto folders to move them.</li>
+          <li><kbd>⌘K</kbd> searches and runs any command.</li>
+          <li><kbd>⌘/</kbd> lists every shortcut.</li>
+        </ul>
+      </div>
+
+      <section class="tags-section" id="tagsSection" hidden>
+        <button class="sec-head" id="tagsToggle" aria-expanded="true"><span class="chev">▾</span> Tags</button>
+        <div class="tag-tree" id="tagTree"></div>
+      </section>
+
+      <button class="loc-row" id="locBtn" title="Where your notes are saved">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span class="label" id="locLabel"></span>
+      </button>
+      <footer class="ai-footer">
+        <button class="ai-status" id="aiStatusBtn"><span class="dot"></span><span class="label">AI</span></button>
+        <button class="icon-btn" id="themeBtn" title="Theme" aria-label="Toggle theme"></button>
+        <button class="icon-btn" id="graphBtn" title="Graph view (⇧⌘G)" aria-label="Graph view">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="6" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.4l7.8-1M7.2 8.8l3.6 7.2M16.8 7.9l-3.6 8.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" title="Settings (⌘,)" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </footer>
+    </aside>
+
+    <main class="main">
+      <section class="empty-view" id="emptyView">
+        <p>Nothing open. Pick a note on the left, or start a new one.</p>
+        <button class="btn" id="emptyNewBtn">Create a note</button>
+      </section>
+
+      <section class="note-view" id="noteView" hidden>
+        <div class="note-toolbar">
+          <span class="crumb" id="crumb"></span>
+          <span class="save-state" id="saveState"></span>
+          <span class="spacer"></span>
+          <button class="icon-btn" id="pinBtn" title="Pin to the top of the sidebar (⇧⌘P)" aria-label="Pin note" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 4h6l-.8 5.2L17.5 12.5H6.5L9.8 9.2z M12 12.5V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn" id="historyBtn" title="Version history (⇧⌘H)" aria-label="Version history">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn" id="moreBtn" title="Note actions: rename, move, delete…" aria-label="Note actions" aria-haspopup="menu">
+            <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn" id="panelBtn" title="Show or hide the side panel (⌥⌘\)" aria-label="Toggle side panel">
+            <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 5v14" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+        </div>
+        <div class="conflict" id="conflict" role="alert" hidden></div>
+        <div class="scroller" id="scroller">
+          <article class="page">
+            <input class="title-input" id="titleInput" aria-label="Title" spellcheck="false" autocomplete="off">
+            <div class="note-tags" id="noteTags"></div>
+            <div class="editor" id="editor"></div>
+          </article>
+        </div>
+        <div class="toc" id="toc" aria-label="Scroll position and headings in this note" hidden><div class="sb-thumb" id="sbThumb"></div><div class="toc-ticks" id="tocTicks"></div></div>
+        <div class="agent-bar" id="agentBar" role="toolbar" aria-label="Agents">
+          <span class="agent-bar-label" title="Claude proposes a change; you review it before anything is saved">✦ Claude</span>
+          <button data-action="draft" title="Continue writing where the note stops">Continue</button>
+          <button data-action="rewrite" title="Tighten the wording without changing the meaning">Rewrite</button>
+          <button data-action="summarize" title="Add a short summary at the top">Summarize</button>
+          <button data-action="link" title="Link this note to related notes">Find links</button>
+          <button data-action="tasks" title="Turn action items into a checklist">Make tasks</button>
+          <button data-action="ask" class="ask" title="Describe what you want">Ask…</button>
+        </div>
+      </section>
+
+      <section class="review-view" id="reviewView" hidden></section>
+      <section class="history-view" id="historyView" hidden></section>
+      <section class="graph-view" id="graphView" hidden>
+        <div class="graph-bar" id="graphBar"></div>
+        <div class="graph-stage" id="graphStage"></div>
+      </section>
+    </main>
+
+    <aside class="panel" id="panel" aria-label="Note panel">
+      <div class="tabs" role="tablist">
+        <button data-tab="links" class="on" role="tab">Links</button>
+        <button data-tab="chat" role="tab">Chat</button>
+        <button data-tab="agents" role="tab" title="What Claude is doing and has done">Activity <span class="count" id="runCount"></span></button>
+      </div>
+      <div class="panel-body" id="panelLinks"></div>
+      <div class="panel-body chat" id="panelChat" hidden></div>
+      <div class="panel-body" id="panelAgents" hidden></div>
+    </aside>
+  </div>
+
+  <div class="overlay" id="palette" hidden>
+    <div class="palette" role="dialog" aria-label="Command palette">
+      <input id="paletteInput" placeholder="Search notes, run a command, or ask Claude…" autocomplete="off" spellcheck="false">
+      <div class="palette-list" id="paletteList" role="listbox"></div>
+      <div class="palette-hint"><span><kbd>↵</kbd> open</span><span><kbd>⌘↵</kbd> ask Claude about this note</span><span><kbd>⌘/</kbd> all shortcuts</span><span><kbd>esc</kbd> close</span></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="settings" hidden>
+    <div class="modal settings-modal" role="dialog" aria-label="Settings">
+      <nav class="set-nav" id="setNav" role="tablist" aria-label="Settings sections"></nav>
+      <div class="set-main">
+        <h2 id="setTitle">Settings</h2>
+        <div id="settingsBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="locFirst" hidden>
+    <div class="modal onboard loc-first" role="dialog" aria-label="Where should Phyllon keep your notes?" aria-modal="true" id="locFirstBody"></div>
+  </div>
+
+  <div class="overlay" id="onboarding" hidden>
+    <div class="modal onboard" role="dialog" aria-label="Set up Claude" aria-modal="true" id="onboardingBody"></div>
+  </div>
+
+  <div class="overlay" id="confirm" hidden>
+    <div class="modal confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmBody"></p>
+      <div class="modal-actions">
+        <button class="btn" id="confirmNo">Cancel</button>
+        <button class="btn danger" id="confirmYes">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="movePicker" hidden>
+    <div class="palette move-picker" role="dialog" aria-label="Move to folder">
+      <div class="move-title" id="moveTitle">Move to…</div>
+      <div class="palette-list" id="moveList" role="listbox"></div>
+      <div class="palette-hint"><span><kbd>↵</kbd> move here</span><span><kbd>esc</kbd> cancel</span></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="shortcuts" hidden>
+    <div class="modal" role="dialog" aria-label="Keyboard shortcuts">
+      <h2>Keyboard shortcuts</h2>
+      <div id="shortcutsBody"></div>
+      <div class="modal-actions"><button class="btn" id="shortcutsClose">Close</button></div>
+    </div>
+  </div>
+
+  <input type="file" id="imagePicker" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/svg+xml" multiple hidden>
+  <div class="ctx-menu" id="ctxMenu" role="menu" hidden></div>
+  <div class="autocomplete" id="autocomplete" hidden role="listbox"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

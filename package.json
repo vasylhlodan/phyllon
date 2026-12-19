@@ -1,0 +1,108 @@
+{
+  "name": "phyllon",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Phyllon: a free, open-source, AI-first Markdown notes app for Mac. Plain files, your Claude Code subscription, every AI change reviewed as a diff.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "demo": "PHYLLON_AI=mock PHYLLON_MOCK_DELAY_MS=900 node server/index.js --vault data/demo-vault",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e",
+    "app": "electron .",
+    "dist": "electron-builder --mac --dir",
+    "dist:dmg": "electron-builder --mac dmg zip --arm64",
+    "test:app": "node tests/app/smoke.mjs && node tests/app/location.mjs && node tests/app/quickwins.mjs",
+    "build:editor": "node scripts/build-editor.mjs",
+    "prestart": "npm run build:editor --silent",
+    "predist": "npm run build:editor --silent",
+    "pretest:e2e": "npm run build:editor --silent",
+    "preapp": "npm run build:editor --silent",
+    "dist:all": "electron-builder --mac dmg zip --arm64 --x64",
+    "screenshots": "node scripts/screenshots.mjs",
+    "predist:all": "npm run build:editor --silent",
+    "predist:dmg": "npm run build:editor --silent"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "marked": "^18.4.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/markdown": "^1.8.3",
+    "@playwright/test": "^1.66.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
+  },
+  "main": "electron/main.js",
+  "author": "Vasyl Hlodan",
+  "build": {
+    "appId": "app.phyllon.notes",
+    "productName": "Phyllon",
+    "copyright": "Copyright © 2026 Vasyl Hlodan. MIT License.",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "server/**",
+      "public/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg"
+        },
+        {
+          "target": "zip"
+        }
+      ],
+      "identity": "-",
+      "extendInfo": {
+        "NSDocumentsFolderUsageDescription": "Phyllon stores your notes in a folder of Markdown files."
+      },
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "Phyllon",
+      "sign": false
+    },
+    "artifactName": "Phyllon-${arch}.${ext}"
+  },
+  "homepage": "https://phyllon.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vasylhlodan/phyllon.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vasylhlodan/phyllon/issues"
+  },
+  "keywords": [
+    "notes",
+    "markdown",
+    "obsidian-alternative",
+    "claude",
+    "ai",
+    "electron",
+    "local-first"
+  ]
+}

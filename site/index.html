@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phyllon: free, open-source AI notes for Mac</title>
+<meta name="description" content="Phyllon is a free, open-source Markdown notes app for Mac with Claude agents built in. Plain files in your folder, your own Claude Code subscription, every AI change reviewed as a diff.">
+<link rel="canonical" href="https://phyllon.vercel.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Phyllon">
+<meta property="og:title" content="Phyllon: notes that think with you">
+<meta property="og:description" content="A free, open-source Markdown notes app for Mac. Claude agents propose changes, you review them like a pull request.">
+<meta property="og:url" content="https://phyllon.vercel.app/">
+<meta property="og:image" content="https://phyllon.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Phyllon: notes that think with you">
+<meta name="twitter:description" content="Free, open-source, AI-first Markdown notes for Mac. Your files, your Claude subscription.">
+<meta name="twitter:image" content="https://phyllon.vercel.app/og.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Phyllon","operatingSystem":"macOS","applicationCategory":"ProductivityApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","url":"https://phyllon.vercel.app/","downloadUrl":"https://github.com/vasylhlodan/phyllon/releases/latest"}</script>
+<style>
+:root{
+  --bg:#fbfaf6; --bg2:#f2f0e9; --card:#ffffff; --line:#e3dfd3; --text:#1f1d18; --text2:#5a564b; --muted:#8a8576;
+  --green:#2a7048; --green-d:#14532d; --green-l:#dcefe2; --green-g:linear-gradient(180deg,#3f9a63,#14532d);
+  --shadow:0 30px 80px -20px rgba(20,60,35,.35),0 8px 24px -8px rgba(0,0,0,.18);
+  --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14130f; --bg2:#1b1a16; --card:#1f1e19; --line:#33312a; --text:#efeadd; --text2:#bdb7a6; --muted:#857f6e;
+  --green:#7fcf9f; --green-d:#7fcf9f; --green-l:#1f3a2b; --shadow:0 30px 80px -20px rgba(0,0,0,.7),0 8px 24px -8px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block} a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2{text-wrap:balance}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+nav{position:sticky;top:0;z-index:10;backdrop-filter:saturate(1.4) blur(14px);background:color-mix(in srgb,var(--bg) 80%,transparent);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:21px;text-decoration:none}
+.brand img{width:28px;height:28px}
+nav .links{margin-left:auto;display:flex;gap:22px;align-items:center;font-size:15px;color:var(--text2)}
+nav .links a{text-decoration:none} nav .links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid transparent;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--green-g);color:#fff;box-shadow:0 8px 24px -8px rgba(20,83,45,.6)}
+.btn.ghost{border-color:var(--line);background:var(--card);color:var(--text)}
+.btn.sm{padding:8px 14px;font-size:14px;border-radius:9px}
+.hero{padding:84px 0 40px;text-align:center;background:radial-gradient(900px 420px at 50% -80px,var(--green-l),transparent 70%)}
+.pill{display:inline-block;font-size:13px;font-weight:600;color:var(--green);background:var(--green-l);padding:5px 12px;border-radius:99px;margin-bottom:22px}
+.hero h1{font-size:clamp(42px,7vw,84px);max-width:900px;margin:0 auto 22px}
+.hero h1 em{font-style:italic;color:var(--green)}
+.hero p.lead{font-size:clamp(18px,2.2vw,22px);color:var(--text2);max-width:680px;margin:0 auto 34px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.fine{margin-top:16px;font-size:14px;color:var(--muted)}
+.fine a{color:var(--text2)}
+.shot{margin:56px auto 0;max-width:1060px;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:var(--card)}
+.shot .bar{display:flex;gap:7px;padding:12px 14px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.shot .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.shot .bar i:nth-child(2){background:#febc2e}.shot .bar i:nth-child(3){background:#28c840}
+section{padding:96px 0}
+section.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:14px}
+h2{font-size:clamp(32px,4.6vw,52px);max-width:760px}
+.sub{color:var(--text2);font-size:19px;max-width:680px;margin:18px 0 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px}
+.card h3{font-size:22px;margin-bottom:10px}.card p{margin:0;color:var(--text2);font-size:16px}
+.card .ic{width:42px;height:42px;border-radius:11px;background:var(--green-l);color:var(--green);display:grid;place-items:center;margin-bottom:16px;font-size:20px}
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:44px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15.5px}
+.cmp th,.cmp td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp tr:last-child td{border-bottom:0}
+.cmp thead th{background:var(--bg2);font-size:14px;color:var(--text2)}
+.cmp td:first-child{font-weight:600;width:22%}
+.cmp .us{background:color-mix(in srgb,var(--green-l) 55%,transparent)} .cmp thead .us{color:var(--green);font-weight:700}
+.cmp small{display:block;color:var(--muted);margin-top:36px;font-size:13px}
+.feature{display:grid;grid-template-columns:1fr 1.35fr;gap:56px;align-items:center;margin-top:84px}
+.feature.rev{grid-template-columns:1.35fr 1fr}.feature.rev .txt{order:2}
+.feature h3{font-size:clamp(28px,3.4vw,40px);margin-bottom:16px}
+.feature p{color:var(--text2);margin:0 0 14px}
+.feature ul{padding-left:20px;color:var(--text2);margin:0}.feature li{margin:6px 0}
+.feature .shot{margin:0}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;position:relative}
+.step:before{counter-increment:s;content:counter(s);font-family:var(--serif);font-size:40px;color:var(--green);display:block;line-height:1;margin-bottom:14px}
+.step h3{font-size:21px;margin-bottom:8px}.step p{margin:0;color:var(--text2);font-size:16px}
+code,kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.checks{list-style:none;padding:0;margin:26px 0 0}.checks li{padding:10px 0 10px 34px;position:relative;color:var(--text2);border-bottom:1px solid var(--line)}
+.checks li:before{content:"";position:absolute;left:0;top:14px;width:20px;height:20px;border-radius:50%;background:var(--green-l) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%232a7048' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain}
+.checks b{color:var(--text)}
+.stars{display:inline-flex;align-items:center;gap:8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 22px;margin-top:12px}
+summary{cursor:pointer;font-weight:600;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none} summary:after{content:"+";color:var(--green);font-size:22px;line-height:1}
+details[open] summary:after{content:"–"} details p{color:var(--text2);margin:0 0 18px}
+.faq{max-width:780px;margin-top:36px}
+.final{text-align:center;background:var(--green-g);color:#fff;border-radius:28px;padding:72px 24px;margin:0 auto}
+.final h2{margin:0 auto 14px;color:#fff;max-width:640px}.final p{color:#d3ecdc;margin:0 auto 30px;max-width:520px}
+.final .btn.primary{background:#fff;color:var(--green-d);box-shadow:none}
+.final .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+footer{padding:44px 0 56px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{color:var(--text2)}
+@media(max-width:860px){
+  .cards,.steps{grid-template-columns:1fr}
+  .feature,.feature.rev,.two{grid-template-columns:1fr;gap:28px;margin-top:64px}
+  .feature.rev .txt{order:0}
+  nav .links a.hide-m{display:none}
+  section{padding:68px 0} .hero{padding-top:52px}
+  .cmp{font-size:14px}.cmp th,.cmp td{padding:11px 10px}
+}
+@media(max-width:560px){.cmp td:first-child{width:auto}.cmp .opt{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img src="/favicon.svg" alt="" width="28" height="28">Phyllon</a>
+  <div class="links">
+    <a class="hide-m" href="#why">Why Phyllon</a><a class="hide-m" href="#ai">AI</a><a class="hide-m" href="#privacy">Privacy</a><a class="hide-m" href="#faq">FAQ</a>
+    <a class="btn ghost sm" href="https://github.com/vasylhlodan/phyllon" rel="noopener">GitHub</a>
+    <a class="btn primary sm" href="https://github.com/vasylhlodan/phyllon/releases/latest/download/Phyllon-arm64.dmg">Download</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <span class="pill">Free · Open source · Made for Mac</span>
+  <h1>Notes that <em>think</em> with you.</h1>
+  <p class="lead">Phyllon is a Markdown notes app with Claude agents built in. Your notes stay plain files in your folder. The AI proposes, you review, like a pull request.</p>
+  <div class="cta">
+    <a class="btn primary" id="dl" href="https://github.com/vasylhlodan/phyllon/releases/latest/download/Phyllon-arm64.dmg">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.5-1-2.5-3.7zM14.2 5.8c.6-.8 1.1-1.9.9-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.2-.5 2.8-1.3z"/></svg>
+      Download for Mac</a>
+    <a class="btn ghost" href="https://github.com/vasylhlodan/phyllon">★ Star on GitHub <span id="stars"></span></a>
+  </div>
+  <p class="fine">Apple Silicon · <a href="https://github.com/vasylhlodan/phyllon/releases/latest/download/Phyllon-x64.dmg">Intel build</a> · <a href="#faq">Why does macOS ask me to confirm?</a></p>
+  <div class="shot"><div class="bar"><i></i><i></i><i></i></div>
+    <picture><source media="(prefers-color-scheme: dark)" srcset="/img/editor-dark.jpg"><img src="/img/editor-light.jpg" width="1800" height="1125" alt="Phyllon showing a Markdown note with live preview, backlinks and an AI action bar"></picture>
+  </div>
+</div></header>
+
+<section id="why"><div class="wrap">
+  <div class="eyebrow">Why it is different</div>
+  <h2>A notes app where AI is a colleague, not a takeover.</h2>
+  <p class="sub">Obsidian and Bear are wonderful. Phyllon keeps what you love about them, plain files, links and speed, and builds the AI in properly.</p>
+  <div class="cards">
+    <div class="card"><div class="ic">✦</div><h3>Review, don't trust</h3><p>Agents never touch your notes directly. Every proposed change arrives as a diff with Accept and Reject. If you edited the note meanwhile, it is flagged instead of overwritten.</p></div>
+    <div class="card"><div class="ic">❦</div><h3>Your subscription, no keys</h3><p>Agents run through the Claude Code you already pay for. No API key to paste, no extra bill, no new account.</p></div>
+    <div class="card"><div class="ic">▤</div><h3>Just files</h3><p>Every note is a <code>.md</code> file in a folder you pick: your Mac, iCloud, Drive, Dropbox. Leave any time, nothing to export.</p></div>
+  </div>
+  <table class="cmp">
+    <thead><tr><th></th><th class="us">Phyllon</th><th>Obsidian</th><th class="opt">Bear</th></tr></thead>
+    <tbody>
+      <tr><td>Price</td><td class="us">Free, MIT license</td><td>Free for personal use; sync and publish are paid</td><td class="opt">Free tier; Pro subscription for sync</td></tr>
+      <tr><td>Source</td><td class="us">Open source</td><td>Closed source, open file format</td><td class="opt">Closed source</td></tr>
+      <tr><td>Your notes</td><td class="us">Plain Markdown files</td><td>Plain Markdown files</td><td class="opt">Stored in its own database</td></tr>
+      <tr><td>AI</td><td class="us">Built in: Claude agents, chat and suggestions, every change reviewed as a diff</td><td>Through community plugins</td><td class="opt">Not built in</td></tr>
+      <tr><td>AI billing</td><td class="us">Your Claude Code subscription</td><td>Usually your own API key per plugin</td><td class="opt">n/a</td></tr>
+      <tr><td>Links and graph</td><td class="us">Wikilinks, backlinks, graph</td><td>Wikilinks, backlinks, graph</td><td class="opt">Wikilinks, tags</td></tr>
+      <tr><td>Platforms</td><td class="us">Mac today</td><td>Mac, Windows, Linux, mobile</td><td class="opt">Apple devices</td></tr>
+    </tbody>
+  </table>
+  <p style="color:var(--muted);font-size:13px;margin-top:12px">Comparison based on each product's public documentation at the time of writing; details change. Phyllon is not affiliated with Obsidian or Bear.</p>
+</div></section>
+
+<section class="alt" id="features"><div class="wrap">
+  <div class="eyebrow">Features</div>
+  <h2>Everything a good notes app needs, nothing in the way.</h2>
+
+  <div class="feature">
+    <div class="txt"><h3>Write like it's a page.</h3>
+      <p>One live editor, no Write and Read modes. Headings, bold, tables, code and checkboxes turn into the finished page as you type, except on the line you are editing.</p>
+      <ul><li><code>[[Wikilinks]]</code> with autocomplete, backlinks and unlinked mentions</li><li>Tags, pinned notes, folders you can drag around</li><li>Paste or drop pictures; they live in <code>attachments/</code></li><li>Version history and Export as PDF</li></ul></div>
+    <div class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/editor-dark.jpg"><img loading="lazy" src="/img/editor-light.jpg" width="1800" height="1125" alt="Live preview editor"></picture></div>
+  </div>
+
+  <div class="feature rev">
+    <div class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/graph-dark.jpg"><img loading="lazy" src="/img/graph-light.jpg" width="1800" height="1125" alt="Graph view of linked notes"></picture></div>
+    <div class="txt"><h3>See how your thinking connects.</h3>
+      <p>The graph shows this note and its neighbours, or your whole folder. Filter by tag or folder, drag dots around, click to open.</p>
+      <ul><li>Pan and zoom with trackpad or wheel</li><li>Hide unlinked notes</li><li>Click any dot to jump there</li></ul></div>
+  </div>
+
+  <div class="feature" id="review">
+    <div class="txt"><h3>Review AI like a pull request.</h3>
+      <p>Pick <b>Continue</b>, <b>Rewrite</b>, <b>Summarize</b>, <b>Find links</b>, <b>Make tasks</b> or <b>Ask…</b>. The agent works in a scratch copy and comes back with a diff per file.</p>
+      <ul><li>Accept or reject per file, or all at once</li><li>Several agents at once, with live activity</li><li>Conflict warning if you kept typing</li></ul></div>
+    <div class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/agent-review-dark.jpg"><img loading="lazy" src="/img/agent-review-light.jpg" width="1800" height="1125" alt="An agent's rewrite shown as a diff with Accept and Reject"></picture></div>
+  </div>
+</div></section>
+
+<section id="ai"><div class="wrap">
+  <div class="eyebrow">How the AI works</div>
+  <h2>It's your Claude Code, running on your Mac.</h2>
+  <p class="sub">Phyllon has no AI servers. It talks to the <code>claude</code> command-line tool you already have, so your plan, your model and your limits apply.</p>
+  <div class="steps">
+    <div class="step"><h3>Install Claude Code, log in once</h3><p>Run <code>claude</code> in Terminal and sign in with your Claude subscription. Phyllon finds it automatically and shows its status.</p></div>
+    <div class="step"><h3>Ask an agent</h3><p>Phyllon copies your notes to a scratch folder and runs the agent there with file tools only: no shell, no web.</p></div>
+    <div class="step"><h3>Accept what you like</h3><p>Phyllon diffs the scratch copy against your notes. Nothing is written until you accept.</p></div>
+  </div>
+  <div class="feature rev" style="margin-top:64px">
+    <div class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="/img/settings-claude-dark.jpg"><img loading="lazy" src="/img/settings-claude-light.jpg" width="1800" height="1125" alt="Settings: using your Claude Code login"></picture></div>
+    <div class="txt"><h3>No key. No extra bill.</h3><p>Pick a model alias like <code>sonnet</code> to keep notes cheap on your plan. Prefer pay-per-use? An Anthropic API key backend is there too, opt-in.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="privacy"><div class="wrap two">
+  <div><div class="eyebrow">Privacy</div><h2>Yours, completely.</h2>
+    <p class="sub">No account, no analytics, no cloud service of ours. The code is open so you can check.</p></div>
+  <ul class="checks" style="margin-top:0">
+    <li><b>Local Markdown.</b> Notes are ordinary files in a folder you choose.</li>
+    <li><b>Nothing phones home.</b> No telemetry, no sign-in, no tracking.</li>
+    <li><b>Agents are fenced in.</b> A scratch copy, file tools only, and your approval before anything is saved.</li>
+    <li><b>AI requests go to Anthropic</b> through your Claude Code login, under your own plan and terms. Don't ask an agent about a note if you don't want it sent there.</li>
+    <li><b>Sync is your choice.</b> Use iCloud, Drive, Dropbox, Git or nothing at all.</li>
+  </ul>
+</div></section>
+
+<section id="open"><div class="wrap" style="text-align:center">
+  <div class="eyebrow">Open source</div>
+  <h2 style="margin:0 auto">Built in the open. MIT licensed.</h2>
+  <p class="sub" style="margin:18px auto 30px">Read the code, file an issue, send a pull request, or fork it and make it yours.</p>
+  <a class="btn ghost" href="https://github.com/vasylhlodan/phyllon"><span class="stars"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg> vasylhlodan/phyllon <span id="stars2"></span></span></a>
+</div></section>
+
+<section class="alt" id="faq"><div class="wrap">
+  <div class="eyebrow">FAQ</div><h2>Questions</h2>
+  <div class="faq">
+    <details><summary>Is it really free?</summary><p>Yes. Phyllon is MIT licensed, with no paywall and no account. You only pay for your own Claude subscription if you want the AI features, and that is between you and Anthropic.</p></details>
+    <details><summary>macOS says it can't verify the app. Is it safe?</summary><p>Phyllon is not notarized by Apple yet, because that needs a paid developer account. The first time, right-click Phyllon in Applications, choose <b>Open</b>, then <b>Open</b> again. If macOS says it is "damaged", run <code>xattr -dr com.apple.quarantine /Applications/Phyllon.app</code> in Terminal. Every release is built in public by GitHub Actions from the source, and you can build it yourself.</p></details>
+    <details><summary>Do I need a Claude subscription?</summary><p>Only for the AI features. Install Claude Code and log in once. Without it, Phyllon is still a full Markdown notes app with links, graph, history and export.</p></details>
+    <details><summary>Can I open my Obsidian vault?</summary><p>Yes. A vault is a folder of Markdown files, and Phyllon reads <code>[[wikilinks]]</code>, tags and folders. Choose the folder as your notes location. Phyllon only touches <code>.md</code> files and keeps its own state outside the folder.</p></details>
+    <details><summary>Where is my data stored?</summary><p>Notes: the folder you choose (This Mac, iCloud Drive, Google Drive, Dropbox, OneDrive or any folder). Chats, agent history and note versions: in the app's data folder, so syncing your notes never causes conflicts.</p></details>
+    <details><summary>Windows, Linux, iPhone?</summary><p>Mac only for now, Apple Silicon and Intel. The app is Electron and the code is portable, so other platforms are possible. Open an issue if you want one.</p></details>
+    <details><summary>Does Phyllon train on or collect my notes?</summary><p>Phyllon collects nothing. If you use an agent, that note's text goes to Anthropic through Claude Code, governed by your plan's terms.</p></details>
+  </div>
+</div></section>
+
+<section><div class="wrap"><div class="final">
+  <h2>Give your notes a little room to grow.</h2>
+  <p>Free, open source, and yours. Download Phyllon and open a folder.</p>
+  <div class="cta"><a class="btn primary" href="https://github.com/vasylhlodan/phyllon/releases/latest/download/Phyllon-arm64.dmg">Download for Mac (Apple Silicon)</a>
+  <a class="btn ghost" href="https://github.com/vasylhlodan/phyllon/releases/latest/download/Phyllon-x64.dmg">Intel build</a></div>
+</div></div></section>
+
+<footer><div class="wrap"><span>Phyllon · MIT licensed · Not affiliated with Anthropic, Obsidian or Bear.</span>
+<span><a href="https://github.com/vasylhlodan/phyllon">GitHub</a> · <a href="https://github.com/vasylhlodan/phyllon/releases">Releases</a> · <a href="https://github.com/vasylhlodan/phyllon/issues">Issues</a></span></div></footer>
+
+<script>
+fetch('https://api.github.com/repos/vasylhlodan/phyllon').then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||!(d.stargazers_count>0))return;
+  const t='· '+d.stargazers_count;['stars','stars2'].forEach(i=>{const e=document.getElementById(i);if(e)e.textContent=t;});
+}).catch(()=>{});
+</script>
+</body>
+</html>

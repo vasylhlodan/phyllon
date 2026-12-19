@@ -1,0 +1,10 @@
+.DS_Store
+*.log
+.vercel
+.env
+.env.*
+node_modules/
+data/
+test-results/
+playwright-report/
+dist/

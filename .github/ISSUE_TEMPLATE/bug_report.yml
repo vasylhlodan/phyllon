@@ -1,0 +1,20 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: What did you expect instead? }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+  - type: input
+    id: version
+    attributes: { label: Phyllon version, placeholder: "0.1.0 (Phyllon > About)" }
+  - type: input
+    id: macos
+    attributes: { label: macOS and chip, placeholder: "macOS 15, Apple Silicon" }
+  - type: textarea
+    id: extra
+    attributes: { label: Anything else, description: "Screenshots help. Please remove private note content." }
