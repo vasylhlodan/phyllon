@@ -1,11 +1,15 @@
-name: Release
+name: Release check
+# Mac releases are built, signed with the Developer ID certificate and notarized on the
+# maintainer's Mac (`npm run release:mac -- --upload <tag>`), because notarization needs
+# that certificate and Apple credentials. This workflow only checks that a tagged version
+# tests and builds; it does not publish unsigned apps.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test:
@@ -25,18 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Build dmg and zip (arm64 and x64)
+      - name: Build dmg and zip (arm64 and x64, unsigned)
         run: npx electron-builder --mac dmg zip --arm64 --x64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Checksums
-        run: cd dist && shasum -a 256 *.dmg *.zip > SHA256SUMS.txt
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          files: |
-            dist/*.dmg
-            dist/*.zip
-            dist/SHA256SUMS.txt

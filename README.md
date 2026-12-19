@@ -97,6 +97,16 @@ npm run test:e2e       # Playwright (run `npx playwright install chromium` once)
 npm run test:app       # drives the packaged desktop app
 ```
 
+Signed and notarized release (maintainers, on a Mac with a "Developer ID Application" certificate):
+
+```sh
+# once: save notarization credentials in the keychain (asks for an app-specific password)
+xcrun notarytool store-credentials phyllon-notary --apple-id <Apple ID email> --team-id <Team ID>
+
+npm run release:mac                       # sign, notarize, staple and verify into dist/
+npm run release:mac -- --upload v0.1.0    # ...and replace the assets on that GitHub release
+```
+
 ## Upgrading from the pre-release "Quire" builds
 
 Phyllon was called Quire before its first public release. Settings, chats, agent history, pins and your notes folder carry over automatically on first launch (nothing is deleted).

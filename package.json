@@ -27,7 +27,8 @@
     "dist:all": "electron-builder --mac dmg zip --arm64 --x64",
     "screenshots": "node scripts/screenshots.mjs",
     "predist:all": "npm run build:editor --silent",
-    "predist:dmg": "npm run build:editor --silent"
+    "predist:dmg": "npm run build:editor --silent",
+    "release:mac": "node scripts/release-mac.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
